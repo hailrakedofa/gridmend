@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Clean CSV files offline. See duplicate rows, whitespace, blank rows and irregular columns before you download a fixed copy.">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gridmend · Offline CSV cleaner</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to workspace</a>
+<header class="sitehead"><div class="wrap mast">
+  <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#25382d"/><path fill="none" stroke="#b9eb9e" stroke-width="1.4" d="M8 8h16v16H8zM8 14h16M8 19h7M14 8v16m5-16v6"/><path fill="none" stroke="#b9eb9e" stroke-width="1.8" d="m17 21 3 3 5-7"/></svg><span>Gridmend</span></div>
+  <div class="headright"><span class="local"><i></i>100% local</span><button class="link" type="button" id="help">Help &amp; limits</button></div>
+</div></header>
+<section class="wrap hero" aria-labelledby="intro">
+ <div class="pitch"><div class="eyebrow"><i></i> THE OFFLINE CSV WORKBENCH</div>
+ <h1 id="intro">Clean the data.<br><em>Keep the paper trail.</em></h1>
+ <p>Spot duplicate rows, stray spaces and uneven columns before they reach your spreadsheet. Then save a clean copy, not over your original.</p>
+ <div class="heroactions">
+  <button class="btn dark" type="button" id="open"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 15v-4m14 4v-4M3 15v2h14v-2M10 13V3M6 7l4-4 4 4"/></svg>Open a CSV</button>
+  <button class="btn secondary" type="button" id="paste">Paste data</button>
+  <button class="link demo" type="button" id="demo">Load sample</button>
+  <input id="file" type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values">
+ </div></div>
+ <figure class="heroart" aria-hidden="true">
+  <svg viewBox="0 0 440 226" xmlns="http://www.w3.org/2000/svg">
+   <defs><pattern id="dots" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3b5545" opacity=".22"/></pattern><pattern id="fault" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="2" height="5" fill="#a8523f" opacity=".40"/></pattern></defs>
+   <rect x="1" y="4" width="438" height="218" rx="14" fill="#e6ebd8"/>
+   <rect x="16" y="18" width="408" height="190" rx="7" fill="url(#dots)"/>
+   <path d="M41 55v-9h9m339 0h10v10M41 173v9h9m339 0h10v-10" stroke="#718b72" stroke-width="1.2" fill="none"/>
+   <g transform="translate(53 59) rotate(-8 70 50)"><rect x="3" y="6" width="137" height="96" rx="5" fill="#91a27e" opacity=".32"/><rect width="137" height="96" rx="5" fill="#fffdf5" stroke="#687660"/><path d="M0 18h137m-93 0v78m53-78v78M0 36h137M0 50h137M0 64h137M0 78h137" stroke="#aeb19c" fill="none"/><path d="M9 27h25m19 0h31m21 0h21M9 42h25m19 0h26m26 0h15m-111 29h14m30 0h28m24 0h18M9 87h17m27 0h25" stroke="#788576" stroke-width="2" stroke-linecap="round"/><path d="M0 50h137v14H0z" fill="#f2caba"/><path d="M0 50h137v14H0z" fill="url(#fault)"/><text x="9" y="12" fill="#395141" font-size="7" font-family="monospace" letter-spacing="1">SOURCE.CSV</text></g>
+   <path d="M197 111h40m-13-9 13 9-13 9" stroke="#42755b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+   <g transform="translate(249 52) rotate(5 70 50)"><rect x="4" y="6" width="137" height="96" rx="5" fill="#91a27e" opacity=".42"/><rect width="137" height="96" rx="5" fill="#f4fae9" stroke="#587859"/><path d="M0 18h137m-93 0v78m53-78v78M0 36h137M0 50h137M0 64h137M0 78h137" stroke="#a4b69b" fill="none"/><path d="M9 27h25m19 0h31m21 0h21M9 42h25m19 0h26m26 0h15m-111 16h14m30 0h28m24 0h18M9 71h17m27 0h25m27 0h18M9 87h25m19 0h28m24 0h13" stroke="#608971" stroke-width="2" stroke-linecap="round"/><text x="9" y="12" fill="#395141" font-size="7" font-family="monospace" letter-spacing="1">CLEAN.CSV</text></g>
+   <g transform="translate(373 153)"><circle r="20" fill="#2d513c"/><path d="m-9 0 6 6L9-7" fill="none" stroke="#c9eca9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+   <text x="41" y="201" fill="#42614e" font-family="monospace" font-size="8.4" letter-spacing="1.6">01 / CLARITY WITHOUT UPLOADS</text>
+  </svg>
+ </figure>
+</section>
+<main id="work" class="wrap" tabindex="-1">
+ <div class="notice" id="notice" role="alert" hidden></div>
+ <section class="workbench" aria-label="CSV workspace">
+ <header class="workhead">
+  <div class="fileidentity"><div class="filebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg></div><div><div class="eyebrow">ACTIVE FILE</div><h2 id="filename">loading.csv</h2></div><span id="samplebadge">SAMPLE DATA</span></div>
+  <div class="filecontext"><button class="btn outline" id="audit" type="button">Save audit</button><button class="btn mint" id="download" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 14v3h14v-3M10 3v10m-4-4 4 4 4-4"/></svg>Save clean copy</button></div>
+ </header>
+ <div class="metrics" aria-label="Cleanup totals">
+   <div><span>Source rows</span><strong id="m-source">0</strong></div><div><span>Ready to save</span><strong id="m-ready">0</strong></div><div><span>Rows removed</span><strong id="m-removed">0</strong></div><div><span>Rows rewritten</span><strong id="m-changed">0</strong></div>
+ </div>
+ <div class="benchbody">
+ <aside class="controls" aria-labelledby="rules"><details id="rules-panel" open>
+  <summary><span class="step">01 / RULES</span><strong id="rules">Choose the changes</strong></summary>
+  <div class="controlbody">
+  <div class="selectrow"><label for="delimiter">Separator</label><select id="delimiter"><option value="auto">Auto detect</option><option value="comma">Comma</option><option value="tab">Tab</option><option value="semi">Semicolon</option></select></div>
+  <div id="detected" class="hint"></div>
+  <fieldset><legend class="sr-only">Cleanup options</legend>
+   <label class="check"><input id="header" type="checkbox" checked><span><b>First record is a header</b><small>Never remove it as a duplicate.</small></span></label>
+   <label class="check"><input id="trim" type="checkbox" checked><span><b>Trim outer whitespace</b><small>Leaves spaces inside values.</small></span></label>
+   <label class="check"><input id="blank" type="checkbox" checked><span><b>Remove empty rows</b></span></label>
+   <label class="check"><input id="duplicates" type="checkbox" checked><span><b>Keep first duplicate only</b><small>Compares all cells after trimming.</small></span></label>
+   <label class="check"><input id="protect" type="checkbox" checked><span><b>Prefix formula-like cells</b><small>Adds an apostrophe. Review before spreadsheet import.</small></span></label>
+  </fieldset>
+  <div class="selectrow"><label for="ragged">Short rows</label><select id="ragged"><option value="keep">Keep as-is</option><option value="pad">Pad blanks</option></select></div>
+  <p class="hint">Long rows stay intact. Values are not converted to dates or numbers.</p>
+  <button class="link rule-reset" type="button" id="reset">Reset rules</button>
+  </div></details>
+ </aside>
+ <section class="inspect" aria-labelledby="review">
+  <div class="inspecttitle"><div><div class="step">02 / REVIEW</div><h3 id="review">Follow the row trail</h3></div><span id="columns" class="cols"></span></div>
+  <div class="plot"><div class="ribbon" id="ribbon" aria-hidden="true"></div><p id="ribbon-description" class="sr-only"></p>
+  <div class="legend" aria-hidden="true"><span><i class="dot kept"></i>Unchanged</span><span><i class="dot fixed"></i>Rewritten</span><span><i class="dot removed"></i>Removed</span><span><i class="dot notice-dot"></i>Review</span></div></div>
+  <div id="headnote" class="headnote" hidden></div>
+  <div class="reviewbar">
+   <div class="views" role="group" aria-label="Preview version">
+    <button id="before" type="button" aria-pressed="false">Source</button><button id="after" type="button" aria-pressed="true">Clean copy</button>
+   </div>
+   <div class="filter"><label for="filter" class="sr-only">Filter records</label><select id="filter"><option value="all">All records</option><option value="findings">With findings</option><option value="removed">Removed</option><option value="changed">Rewritten</option><option value="ragged">Width mismatch</option></select></div>
+  </div>
+  <p class="swipe-note">Scroll the table sideways to see more columns and findings.</p>
+  <div class="tablebox" tabindex="0" role="region" aria-label="Scrollable CSV preview"><table id="preview"></table></div>
+  <div class="pager"><p id="page-info"></p><div><button type="button" class="btn square" id="prev" aria-label="Previous page">‹</button><button type="button" class="btn square" id="next" aria-label="Next page">›</button></div></div>
+  <p class="exports-note">Audit JSON contains line numbers and finding types, not cell contents.</p>
+ </section>
+ </div>
+ </section>
+ <div class="privacy" id="drop" aria-hidden="true">Drop a UTF-8 CSV here to inspect it without uploading.</div>
+ <div id="status" class="sr-only" role="status"></div>
+</main>
+<footer class="wrap footer"><span>Gridmend / v1.0.0</span><span>No accounts, servers, or telemetry.</span></footer>
+<dialog id="paste-dialog" aria-labelledby="paste-title"><div class="dialoghead"><div><div class="step">IMPORT / TEXT</div><h2 id="paste-title">Paste CSV data</h2></div><button type="button" class="btn square" data-close="paste-dialog" aria-label="Close paste dialog">×</button></div>
+ <label for="pasted">Comma, tab, or semicolon separated text</label><textarea id="pasted" rows="9" spellcheck="false" placeholder="Name,City&#10;Ada,London"></textarea>
+ <p id="paste-error" class="paste-error" role="alert" hidden></p>
+ <div class="dialogfoot"><button type="button" class="btn outline" data-close="paste-dialog">Cancel</button><button type="button" class="btn dark" id="inspect-paste">Inspect data</button></div>
+</dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialoghead"><div><div class="step">QUICK GUIDE</div><h2 id="help-title">Read before you save</h2></div><button type="button" class="btn square" data-close="help-dialog" aria-label="Close help">×</button></div>
+ <ol class="guide"><li><b>Start with the sample or open your own file.</b> UTF-8 CSV/TSV only, up to 5 MiB, 50,000 records, 128 columns and 1 million cells.</li><li><b>Look at the row trail.</b> Each mark comes from an input record; in large files a mark summarizes a group. The preview keeps physical source line numbers even when a quoted value spans lines.</li><li><b>Review the changes.</b> Duplicate matching is exact and case-sensitive across all cells, after any enabled trimming. Gridmend never infers a date, number, delimiter with certainty, or schema.</li><li><b>Save a new copy.</b> Output keeps the chosen separator and uses UTF-8 with a BOM, plus CRLF between records. An apostrophe reduces common spreadsheet formula risks, but behavior depends on the importer. For untrusted files, import columns as text and avoid enabling external links.</li></ol>
+ <div class="dialogfoot"><button type="button" class="btn dark" data-close="help-dialog">Back to the workspace</button></div>
+</dialog>
+<script>/*__CORE__*/</script>
+<script>/*__UI__*/</script>
+</body>
+</html>
+

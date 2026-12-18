@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Clean CSV files offline. See duplicate rows, whitespace, blank rows and irregular columns before you download a fixed copy.">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gridmend · Offline CSV cleaner</title>
+<style>:root{--page:#f5f3eb;--white:#fffef8;--ink:#222c24;--muted:#526254;--line:#d7ded0;--leaf:#284d37;--pale:#edf2e9;--mint:#c8eaa7;--orange:#a24b38;--orangebg:#f8e6dc;--r:12px;--sans:Arial,Helvetica,sans-serif;--mono:ui-monospace,"Courier New",monospace}
+*{box-sizing:border-box}html{color:var(--ink);background:var(--page);font:15px/1.52 var(--sans)}body{margin:0}button,select,textarea,input{font:inherit}button,select{color:inherit}button:not(:disabled),select{cursor:pointer}button{touch-action:manipulation}button:disabled{opacity:.46;cursor:not-allowed}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid #347a50;outline-offset:3px}button svg,.filebadge svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(calc(100% - 88px),1240px);margin-inline:auto}.sitehead{border-bottom:1px solid #dde1d5}.mast,.headright,.brand{display:flex;align-items:center}.mast{min-height:66px;justify-content:space-between;gap:12px}.brand{gap:10px;font-size:20px;font-weight:800;letter-spacing:-.045em}.headright{gap:24px}.local{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbdac7;border-radius:30px;padding:3px 10px;font-size:12px;color:#345442;white-space:nowrap}.local i,.eyebrow i{height:7px;width:7px;border-radius:50%;background:#508b5b;display:inline-block}.link{background:none;border:0;color:#2d573e;font-weight:700;padding:7px 0;text-decoration:underline;text-underline-offset:4px;min-height:40px}.link:hover{color:#1b3929;text-decoration-thickness:2px}.skip{position:absolute;transform:translateY(-200%);top:0;left:8px;background:white;color:var(--ink);padding:8px;z-index:10}.skip:focus{transform:none}
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:28px;align-items:center;padding-block:28px 32px}.eyebrow,.step,.cols,#samplebadge{font:700 11px/1.25 var(--mono);letter-spacing:.095em;color:#41614d}.pitch .eyebrow{display:flex;align-items:center;gap:8px}.pitch h1{font-size:clamp(37px,5.05vw,70px);line-height:1.01;letter-spacing:-.067em;margin:11px 0 12px;font-weight:800}.pitch h1 em{font-style:normal;color:#3b6c4d}.pitch p{margin:0;color:#435548;max-width:55ch;line-height:1.48}.heroactions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:16px}.heroactions .demo{margin-left:4px}.heroart{margin:10px 0 0;display:grid;justify-items:end}.heroart svg{width:100%;max-width:460px;height:auto;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;min-height:41px;padding:9px 13px;border-radius:7px;font-size:13px;font-weight:750;line-height:1.2;white-space:nowrap}.btn.dark{background:#294b37;color:#fffef8;border-color:#294b37}.btn.dark:not(:disabled):hover{background:#183a28}.btn.secondary{background:#fffef6;color:#2b4433;border-color:#cbd3c5}.btn.secondary:hover,.btn.outline:hover,.btn.square:not(:disabled):hover{background:#eaf0e4}.btn.outline,.btn.square{background:#fffef9;border-color:#cdd9cb;color:#2f4b39}.btn.mint{background:#cbe9ad;border-color:#a9c391;color:#253d2b}.btn.mint:not(:disabled):hover{background:#bbdf98}
+.workbench{background:var(--white);border:1px solid #d0dace;border-radius:var(--r);box-shadow:0 10px 26px #2f413412;overflow:hidden}.workhead{min-height:67px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#fafbf4;border-bottom:1px solid var(--line)}.fileidentity{display:flex;gap:11px;align-items:center;min-width:0}.filebadge{background:#e3eddf;color:#395842;padding:9px;border-radius:8px;display:flex}.fileidentity h2{font-size:clamp(15px,2.1vw,20px);margin:2px 0 0;line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.025em}.filecontext{display:flex;align-items:center;gap:7px;flex:none}.fileidentity #samplebadge{white-space:nowrap;padding:3px 8px;border-radius:4px;background:#e9efdb;color:#415649;margin-right:5px;font-size:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f0f4e9;border-bottom:1px solid var(--line)}.metrics div{min-height:62px;padding:8px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}.metrics div:last-child{border:0}.metrics span{font-size:12px;color:#445b4a}.metrics strong{font:800 clamp(20px,2.7vw,28px)/1.08 var(--sans);letter-spacing:-.045em;line-height:1.2;color:#253a2e;font-variant-numeric:tabular-nums}.metrics div:nth-child(3) strong{color:#8c4130}
+.benchbody{display:grid;grid-template-columns:minmax(235px,.33fr) minmax(0,1fr)}.controls,.inspect{padding:17px 18px}.controls{background:#fcfcf6;border-right:1px solid var(--line)}.controls summary strong,.inspect h3{font-size:21px;line-height:1.2;margin:4px 0 13px;letter-spacing:-.037em}.step{color:#526c57}.controls summary{display:block;position:relative;cursor:pointer;padding-right:20px}.controls summary::-webkit-details-marker{display:none}.controls summary span,.controls summary strong{display:block}.controls summary::after{content:"+";position:absolute;right:1px;top:8px;font:18px var(--mono);color:#385947}.controls details[open] summary::after{content:"−"}.controls details:not([open]) summary strong{margin-bottom:0}.swipe-note{display:none}.hint{color:#53685a;font-size:12px;line-height:1.4;margin:4px 0 9px}.selectrow{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px;font-weight:bold}.selectrow label{margin-right:4px}select{border:1px solid #c7d2c4;background:#fffef9;border-radius:6px;min-height:36px;padding:4px 19px 4px 7px;max-width:100%;font-size:13px}fieldset{border:0;padding:8px 0;margin:8px 0 11px;border-block:1px solid var(--line)}.check{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.36;min-height:37px;padding:5px 0;cursor:pointer}.check b{font-weight:650}.check input{width:17px;height:17px;margin:1px 0 0;accent-color:#356345;flex:none;cursor:pointer}.check small{display:block;color:#526353;font-size:11.5px;line-height:1.36;margin-top:2px}.rule-reset{font-size:12px}
+.inspecttitle{display:flex;align-items:center;justify-content:space-between;gap:8px}.inspect h3{margin-bottom:10px}.cols{white-space:nowrap;color:#496252;background:#edf2e7;border-radius:4px;padding:4px 7px}.plot{padding:8px 10px 7px;background:#f4f6ed;border:1px solid #dbe4d7;border-radius:8px;margin:0 0 9px}.ribbon{height:24px;display:grid;grid-template-columns:repeat(var(--bins,1),minmax(0,1fr));gap:2px}.ribbon i{display:block;border-radius:3px;min-width:0;background:#cadacc;border:1px solid #a9bea9}.ribbon .fixed,.dot.fixed{background:#64936e;border-color:#42614c}.ribbon .removed,.dot.removed{background:repeating-linear-gradient(135deg,#edc4b1 0 4px,#b86b55 4px 5px);border-color:#ab6551}.ribbon .notice-dot,.dot.notice-dot{background:#f1d491;border-color:#a38048}.ribbon .none{background:#ebeee3;border-style:dashed}.legend{display:flex;flex-wrap:wrap;gap:4px 13px;color:#45604e;font-size:11px;margin-top:5px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:10px;height:10px;border-radius:2px;display:inline-block;border:1px solid #a9bea9;background:#cadacc}
+.reviewbar{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:8px 0}.views{display:flex;border:1px solid #d7ded2;border-radius:8px;padding:3px;background:#eef2e9;gap:2px}.views button{border:0;border-radius:5px;min-height:33px;background:transparent;padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;color:#486451}.views button[aria-pressed=true]{background:#315642;color:#fffef7}.views button[aria-pressed=false]:hover{background:#e0e9da}
+.tablebox{max-width:100%;overflow:auto;border:1px solid #d8dfd2;border-radius:8px}.tablebox table{width:100%;border-collapse:collapse;text-align:left;table-layout:auto;font-size:13px}.tablebox th,.tablebox td{padding:7px 9px;border-bottom:1px solid #e1e7dd;vertical-align:top;line-height:1.4}.tablebox thead th{font-weight:700;background:#eff4e9;color:#3b5745;min-width:72px;max-width:230px;overflow-wrap:anywhere}.tablebox thead th:first-child{min-width:49px}.tablebox tbody tr:last-child>*{border-bottom:0}.tablebox tbody th{color:#486451;font:13px/1.55 var(--mono)}.tablebox td{min-width:76px;max-width:240px;white-space:pre-wrap;overflow-wrap:anywhere}.tablebox tbody tr:nth-child(even){background:#f9fbf5}.tablebox td.empty-value{font-style:italic;color:#59655d}.tablebox td.patched{background:#eaf4e6;color:#2d4a37}.tablebox td.risk{background:#fcf0d5;color:#6e4c22}.tablebox tr.dropped{background:#fbf1e9}.tablebox .rowtags{min-width:130px;max-width:240px;white-space:normal}.tag{display:inline-block;margin:0 3px 2px 0;white-space:nowrap;background:#e9efe4;color:#355043;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700}.tag.blank,.tag.duplicate{background:var(--orangebg);color:#7e392d}.tag.ragged,.tag.formula{background:#f8edcb;color:#624b28}.tag.header{background:#e5edf5;color:#344e67}.rowempty td{padding:15px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}.pager p,.exports-note{color:#516454;font-size:12px;margin:1px 0}.pager div{display:flex;gap:4px}.btn.square{width:37px;height:37px;min-height:37px;font-size:21px;padding:0;font-weight:550}.exports-note{margin-top:6px}.headnote,.notice{font-size:13px;border:1px solid #d8be87;background:#fcf1d7;color:#664822;border-radius:7px;padding:8px 10px}.notice{margin-bottom:8px}.privacy{margin:13px 0 9px;border:1px dashed #c8d6c6;border-radius:7px;color:#4e6654;padding:10px 14px;font-size:12px}.footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;color:#4e6654;padding:10px 0 17px;font:11px/1.5 var(--mono)}body.dragging .privacy{background:#ddead2;border-color:#608067;color:#294b37}body.dragging:after{content:"";position:fixed;pointer-events:none;inset:6px;z-index:10;border:2px dashed #467658;border-radius:9px}
+dialog{border:1px solid #6c8a73;border-radius:12px;color:var(--ink);width:min(calc(100% - 26px),600px);padding:18px;background:var(--white);box-shadow:0 22px 70px #1c332f55}dialog::backdrop{background:#24392bb3}.dialoghead,.dialogfoot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dialoghead h2{margin:3px 0 12px;line-height:1.13}.dialogfoot{margin-top:13px;justify-content:flex-end}.dialoghead+label{font-size:13px;font-weight:700}.guide{margin:1px 0;padding-left:20px;font-size:14px;color:#3f5546}.guide li{padding:3px 0 5px}.guide b{color:var(--ink)}textarea{width:100%;border:1px solid #a9bcb0;border-radius:7px;padding:9px;margin-top:6px;resize:vertical;background:#fbfff8;color:var(--ink);font:13px/1.5 var(--mono)}.paste-error{padding:6px;background:#fcf1d7;color:#664822}.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:940px){.wrap{width:calc(100% - 40px)}.hero{grid-template-columns:1.16fr .84fr;gap:16px}.benchbody{grid-template-columns:minmax(210px,.38fr) minmax(0,1fr)}.controls,.inspect{padding:13px}.headright{gap:12px}}
+@media(max-width:700px){.wrap{width:calc(100% - 26px)}.mast{min-height:58px}.brand{font-size:18px}.brand svg{width:25px;height:25px}.hero{grid-template-columns:1fr;padding-block:21px}.heroart{display:none}.heroactions{margin-top:12px}.pitch h1{font-size:clamp(34px,8vw,57px)}.pitch p{font-size:14px}.headright{gap:9px}.headright .local{display:none}.headright .link{font-size:12px}.workhead{align-items:flex-start;flex-wrap:wrap;padding:10px 12px}.filecontext{display:grid;grid-template-columns:1fr 1fr;min-width:0;flex:1 1 100%}.fileidentity{width:100%}.fileidentity #samplebadge{margin-left:auto}.swipe-note{display:block;margin:0 0 4px;color:#516454;font-size:11px}.tablebox thead th{min-width:84px}.benchbody{display:block}.controls{border-right:0;border-bottom:1px solid var(--line)}.metrics div{padding:6px 8px;min-height:53px}.metrics span{font-size:11px;line-height:1.23}.metrics strong{line-height:1.1;margin-top:3px}.selectrow{justify-content:flex-start;gap:8px}.check{min-height:44px}.btn,.views button,select,.btn.square{min-height:42px}.views button{padding-inline:9px}}
+@media(max-width:365px){.wrap{width:calc(100% - 16px)}.inspect,.controls{padding:10px}.btn{padding-inline:8px}.fileidentity #samplebadge{margin-right:0;padding-inline:4px}.btn svg{width:16px}.cols{font-size:9px}.reviewbar select{font-size:12px;padding-right:8px}.views button{padding-inline:8px}.legend{gap:4px 6px}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to workspace</a>
+<header class="sitehead"><div class="wrap mast">
+  <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#25382d"/><path fill="none" stroke="#b9eb9e" stroke-width="1.4" d="M8 8h16v16H8zM8 14h16M8 19h7M14 8v16m5-16v6"/><path fill="none" stroke="#b9eb9e" stroke-width="1.8" d="m17 21 3 3 5-7"/></svg><span>Gridmend</span></div>
+  <div class="headright"><span class="local"><i></i>100% local</span><button class="link" type="button" id="help">Help &amp; limits</button></div>
+</div></header>
+<section class="wrap hero" aria-labelledby="intro">
+ <div class="pitch"><div class="eyebrow"><i></i> THE OFFLINE CSV WORKBENCH</div>
+ <h1 id="intro">Clean the data.<br><em>Keep the paper trail.</em></h1>
+ <p>Spot duplicate rows, stray spaces and uneven columns before they reach your spreadsheet. Then save a clean copy, not over your original.</p>
+ <div class="heroactions">
+  <button class="btn dark" type="button" id="open"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 15v-4m14 4v-4M3 15v2h14v-2M10 13V3M6 7l4-4 4 4"/></svg>Open a CSV</button>
+  <button class="btn secondary" type="button" id="paste">Paste data</button>
+  <button class="link demo" type="button" id="demo">Load sample</button>
+  <input id="file" type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values">
+ </div></div>
+ <figure class="heroart" aria-hidden="true">
+  <svg viewBox="0 0 440 226" xmlns="http://www.w3.org/2000/svg">
+   <defs><pattern id="dots" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3b5545" opacity=".22"/></pattern><pattern id="fault" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="2" height="5" fill="#a8523f" opacity=".40"/></pattern></defs>
+   <rect x="1" y="4" width="438" height="218" rx="14" fill="#e6ebd8"/>
+   <rect x="16" y="18" width="408" height="190" rx="7" fill="url(#dots)"/>
+   <path d="M41 55v-9h9m339 0h10v10M41 173v9h9m339 0h10v-10" stroke="#718b72" stroke-width="1.2" fill="none"/>
+   <g transform="translate(53 59) rotate(-8 70 50)"><rect x="3" y="6" width="137" height="96" rx="5" fill="#91a27e" opacity=".32"/><rect width="137" height="96" rx="5" fill="#fffdf5" stroke="#687660"/><path d="M0 18h137m-93 0v78m53-78v78M0 36h137M0 50h137M0 64h137M0 78h137" stroke="#aeb19c" fill="none"/><path d="M9 27h25m19 0h31m21 0h21M9 42h25m19 0h26m26 0h15m-111 29h14m30 0h28m24 0h18M9 87h17m27 0h25" stroke="#788576" stroke-width="2" stroke-linecap="round"/><path d="M0 50h137v14H0z" fill="#f2caba"/><path d="M0 50h137v14H0z" fill="url(#fault)"/><text x="9" y="12" fill="#395141" font-size="7" font-family="monospace" letter-spacing="1">SOURCE.CSV</text></g>
+   <path d="M197 111h40m-13-9 13 9-13 9" stroke="#42755b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+   <g transform="translate(249 52) rotate(5 70 50)"><rect x="4" y="6" width="137" height="96" rx="5" fill="#91a27e" opacity=".42"/><rect width="137" height="96" rx="5" fill="#f4fae9" stroke="#587859"/><path d="M0 18h137m-93 0v78m53-78v78M0 36h137M0 50h137M0 64h137M0 78h137" stroke="#a4b69b" fill="none"/><path d="M9 27h25m19 0h31m21 0h21M9 42h25m19 0h26m26 0h15m-111 16h14m30 0h28m24 0h18M9 71h17m27 0h25m27 0h18M9 87h25m19 0h28m24 0h13" stroke="#608971" stroke-width="2" stroke-linecap="round"/><text x="9" y="12" fill="#395141" font-size="7" font-family="monospace" letter-spacing="1">CLEAN.CSV</text></g>
+   <g transform="translate(373 153)"><circle r="20" fill="#2d513c"/><path d="m-9 0 6 6L9-7" fill="none" stroke="#c9eca9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+   <text x="41" y="201" fill="#42614e" font-family="monospace" font-size="8.4" letter-spacing="1.6">01 / CLARITY WITHOUT UPLOADS</text>
+  </svg>
+ </figure>
+</section>
+<main id="work" class="wrap" tabindex="-1">
+ <div class="notice" id="notice" role="alert" hidden></div>
+ <section class="workbench" aria-label="CSV workspace">
+ <header class="workhead">
+  <div class="fileidentity"><div class="filebadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg></div><div><div class="eyebrow">ACTIVE FILE</div><h2 id="filename">loading.csv</h2></div><span id="samplebadge">SAMPLE DATA</span></div>
+  <div class="filecontext"><button class="btn outline" id="audit" type="button">Save audit</button><button class="btn mint" id="download" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 14v3h14v-3M10 3v10m-4-4 4 4 4-4"/></svg>Save clean copy</button></div>
+ </header>
+ <div class="metrics" aria-label="Cleanup totals">
+   <div><span>Source rows</span><strong id="m-source">0</strong></div><div><span>Ready to save</span><strong id="m-ready">0</strong></div><div><span>Rows removed</span><strong id="m-removed">0</strong></div><div><span>Rows rewritten</span><strong id="m-changed">0</strong></div>
+ </div>
+ <div class="benchbody">
+ <aside class="controls" aria-labelledby="rules"><details id="rules-panel" open>
+  <summary><span class="step">01 / RULES</span><strong id="rules">Choose the changes</strong></summary>
+  <div class="controlbody">
+  <div class="selectrow"><label for="delimiter">Separator</label><select id="delimiter"><option value="auto">Auto detect</option><option value="comma">Comma</option><option value="tab">Tab</option><option value="semi">Semicolon</option></select></div>
+  <div id="detected" class="hint"></div>
+  <fieldset><legend class="sr-only">Cleanup options</legend>
+   <label class="check"><input id="header" type="checkbox" checked><span><b>First record is a header</b><small>Never remove it as a duplicate.</small></span></label>
+   <label class="check"><input id="trim" type="checkbox" checked><span><b>Trim outer whitespace</b><small>Leaves spaces inside values.</small></span></label>
+   <label class="check"><input id="blank" type="checkbox" checked><span><b>Remove empty rows</b></span></label>
+   <label class="check"><input id="duplicates" type="checkbox" checked><span><b>Keep first duplicate only</b><small>Compares all cells after trimming.</small></span></label>
+   <label class="check"><input id="protect" type="checkbox" checked><span><b>Prefix formula-like cells</b><small>Adds an apostrophe. Review before spreadsheet import.</small></span></label>
+  </fieldset>
+  <div class="selectrow"><label for="ragged">Short rows</label><select id="ragged"><option value="keep">Keep as-is</option><option value="pad">Pad blanks</option></select></div>
+  <p class="hint">Long rows stay intact. Values are not converted to dates or numbers.</p>
+  <button class="link rule-reset" type="button" id="reset">Reset rules</button>
+  </div></details>
+ </aside>
+ <section class="inspect" aria-labelledby="review">
+  <div class="inspecttitle"><div><div class="step">02 / REVIEW</div><h3 id="review">Follow the row trail</h3></div><span id="columns" class="cols"></span></div>
+  <div class="plot"><div class="ribbon" id="ribbon" aria-hidden="true"></div><p id="ribbon-description" class="sr-only"></p>
+  <div class="legend" aria-hidden="true"><span><i class="dot kept"></i>Unchanged</span><span><i class="dot fixed"></i>Rewritten</span><span><i class="dot removed"></i>Removed</span><span><i class="dot notice-dot"></i>Review</span></div></div>
+  <div id="headnote" class="headnote" hidden></div>
+  <div class="reviewbar">
+   <div class="views" role="group" aria-label="Preview version">
+    <button id="before" type="button" aria-pressed="false">Source</button><button id="after" type="button" aria-pressed="true">Clean copy</button>
+   </div>
+   <div class="filter"><label for="filter" class="sr-only">Filter records</label><select id="filter"><option value="all">All records</option><option value="findings">With findings</option><option value="removed">Removed</option><option value="changed">Rewritten</option><option value="ragged">Width mismatch</option></select></div>
+  </div>
+  <p class="swipe-note">Scroll the table sideways to see more columns and findings.</p>
+  <div class="tablebox" tabindex="0" role="region" aria-label="Scrollable CSV preview"><table id="preview"></table></div>
+  <div class="pager"><p id="page-info"></p><div><button type="button" class="btn square" id="prev" aria-label="Previous page">‹</button><button type="button" class="btn square" id="next" aria-label="Next page">›</button></div></div>
+  <p class="exports-note">Audit JSON contains line numbers and finding types, not cell contents.</p>
+ </section>
+ </div>
+ </section>
+ <div class="privacy" id="drop" aria-hidden="true">Drop a UTF-8 CSV here to inspect it without uploading.</div>
+ <div id="status" class="sr-only" role="status"></div>
+</main>
+<footer class="wrap footer"><span>Gridmend / v1.0.0</span><span>No accounts, servers, or telemetry.</span></footer>
+<dialog id="paste-dialog" aria-labelledby="paste-title"><div class="dialoghead"><div><div class="step">IMPORT / TEXT</div><h2 id="paste-title">Paste CSV data</h2></div><button type="button" class="btn square" data-close="paste-dialog" aria-label="Close paste dialog">×</button></div>
+ <label for="pasted">Comma, tab, or semicolon separated text</label><textarea id="pasted" rows="9" spellcheck="false" placeholder="Name,City&#10;Ada,London"></textarea>
+ <p id="paste-error" class="paste-error" role="alert" hidden></p>
+ <div class="dialogfoot"><button type="button" class="btn outline" data-close="paste-dialog">Cancel</button><button type="button" class="btn dark" id="inspect-paste">Inspect data</button></div>
+</dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialoghead"><div><div class="step">QUICK GUIDE</div><h2 id="help-title">Read before you save</h2></div><button type="button" class="btn square" data-close="help-dialog" aria-label="Close help">×</button></div>
+ <ol class="guide"><li><b>Start with the sample or open your own file.</b> UTF-8 CSV/TSV only, up to 5 MiB, 50,000 records, 128 columns and 1 million cells.</li><li><b>Look at the row trail.</b> Each mark comes from an input record; in large files a mark summarizes a group. The preview keeps physical source line numbers even when a quoted value spans lines.</li><li><b>Review the changes.</b> Duplicate matching is exact and case-sensitive across all cells, after any enabled trimming. Gridmend never infers a date, number, delimiter with certainty, or schema.</li><li><b>Save a new copy.</b> Output keeps the chosen separator and uses UTF-8 with a BOM, plus CRLF between records. An apostrophe reduces common spreadsheet formula risks, but behavior depends on the importer. For untrusted files, import columns as text and avoid enabling external links.</li></ol>
+ <div class="dialogfoot"><button type="button" class="btn dark" data-close="help-dialog">Back to the workspace</button></div>
+</dialog>
+<script>/* Gridmend: pure CSV parsing, inspection and export. MIT. */
+(function(root){
+  'use strict';
+  const LIMIT={bytes:5*1024*1024,records:50000,columns:128,cells:1000000};
+  const DELIMITERS=[',','\t',';'];
+  const DEFAULTS={header:true,trim:true,blank:true,duplicates:true,protect:true,ragged:'keep'};
+  const labels={trim:'Whitespace',blank:'Empty',duplicate:'Duplicate',ragged:'Width mismatch',formula:'Formula-like'};
+  function parse(input, delimiter=',', limits=LIMIT){
+    if(!DELIMITERS.includes(delimiter)) throw new Error('Unsupported delimiter.');
+    if(typeof input!=='string') throw new Error('CSV must be text.');
+    if(input.length>limits.bytes) throw new Error('Text exceeds the 5 MiB input limit.');
+    if(input.charCodeAt(0)===0xfeff) input=input.slice(1);
+    const records=[]; let fields=[],field='',line=1,start=1,state=0,cells=0,active=false;
+    const fail=(message)=>{const err=new Error(message+' (line '+line+').');err.line=line;throw err;};
+    function cell(){
+      fields.push(field);field='';state=0;
+      if(fields.length>limits.columns)fail('More than '+limits.columns+' columns');
+      if(++cells>limits.cells)fail('More than '+limits.cells.toLocaleString('en-US')+' cells');
+    }
+    function record(){
+      cell();records.push({line:start,fields});fields=[];active=false;
+      if(records.length>limits.records)fail('More than '+limits.records.toLocaleString('en-US')+' records');
+    }
+    for(let i=0;i<input.length;i++){
+      const c=input[i];
+      if(c==='\0')fail('NUL character; use a UTF-8 text export');
+      if(c==='\n'||c==='\r'){
+        const nl=c==='\r'&&input[i+1]==='\n'?(i++,'\r\n'):c;
+        if(state===2){field+=nl;line++;continue;}
+        record(); start=++line;continue;
+      }
+      active=true;
+      if(state===2){
+        if(c==='"'){
+          if(input[i+1]==='"'){field+='"';i++;}
+          else state=3;
+        }else field+=c;
+      }else if(c===delimiter) cell();
+      else if(c==='"'){
+        if(state!==0) fail('Unexpected quote');
+        state=2;
+      }else{
+        if(state===3)fail('Expected a separator or line break after the closing quote');
+        field+=c;state=1;
+      }
+    }
+    if(state===2)fail('Unclosed quoted field');
+    if(active)record();
+    return records;
+  }
+  function detect(input){
+    const sample=input.slice(0,131072);
+    const end=Math.max(sample.lastIndexOf('\n'),sample.lastIndexOf('\r'));
+    const phase=sample.length===input.length?[sample]:[sample,end>=0?sample.slice(0,end):''];
+    const options=DELIMITERS.map((delimiter,index)=>{
+      let records;
+      for(const s of phase){
+        try{
+          records=parse(s,delimiter,LIMIT).filter(r=>r.fields.some(x=>x.trim())).slice(0,40);
+          if(records.length)break;
+        }catch{}
+      }
+      if(!records?.length)return {delimiter,index,score:-1,width:1};
+      let max=0,width=1;
+      const counts=new Map();
+      for(const {fields:f} of records){
+        if(f.length<2)continue;
+        const n=(counts.get(f.length)||0)+1;counts.set(f.length,n);
+        if(n>max||(n===max&&f.length===records[0].fields.length)){max=n;width=f.length;}
+      }
+      const score=max?max/records.length+(records[0].fields.length===width?0.12:0)+Math.min(width,12)*.001:-1;
+      return {delimiter,index,score,width};
+    }).sort((a,b)=>b.score-a.score||a.index-b.index);
+    const [best,alt]=options;
+    return {delimiter:best.delimiter,ambiguous:best.width===1||Math.abs(best.score-alt.score)<.02};
+  }
+  function isFormula(s){
+    if(/^[\t\r\n]/u.test(s))return true;
+    const t=s.trimStart();
+    return /^[=+\-@＝＋－＠]/u.test(t) && !/^[+-](?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u.test(t.trimEnd());
+  }
+  function inspect(records, options={}){
+    const opt={...DEFAULTS,...options};
+    const headerPosition=opt.header?records.findIndex(r=>r.fields.some(x=>x.trim())):-1;
+    const reference=records.find(r=>r.fields.some(x=>x.trim()));
+    const width=reference?.fields.length??0;
+    const keys=new Map();
+    const result=[]; const stats={rows:0,kept:0,removed:0,changed:0,findings:0,trim:0,blank:0,duplicate:0,ragged:0,formula:0,protected:0,header:headerPosition>=0};
+    const headerIssues=[];
+    let maxWidth=width;
+    records.forEach((row,i)=>{
+      const head=i===headerPosition;
+      const original=row.fields;
+      const trimmed=original.map(x=>x.trim());
+      const empty=trimmed.every(x=>x==='');
+      let fields=opt.trim?trimmed:original.slice();
+      const whitespace=[];const formula=[];
+      original.forEach((s,j)=>{if(s!==trimmed[j])whitespace.push(j); if(isFormula(fields[j]))formula.push(j);});
+      let duplicateOf=null;
+      if(!head&&!empty){
+        const key=JSON.stringify(fields);
+        if(keys.has(key)) duplicateOf=keys.get(key);
+        else keys.set(key,row.line);
+      }
+      const ragged=!empty&&!head&&original.length!==width;
+      const issues=[];
+      if(whitespace.length)issues.push('trim');
+      if(empty)issues.push('blank');
+      if(duplicateOf!==null)issues.push('duplicate');
+      if(ragged)issues.push('ragged');
+      if(formula.length)issues.push('formula');
+      if(head){
+        const tracked=new Set();
+        for(const label of trimmed){
+          if(!label){if(!headerIssues.includes('Some column names are blank.'))headerIssues.push('Some column names are blank.');}
+          else if(tracked.has(label)&&!headerIssues.includes('Some column names repeat.'))headerIssues.push('Some column names repeat.');
+          tracked.add(label);
+        }
+      }
+      const drop=empty&&opt.blank?'blank':duplicateOf!==null&&opt.duplicates?'duplicate':null;
+      if(!drop && ragged && opt.ragged==='pad' && fields.length<width)fields=fields.concat(Array(width-fields.length).fill(''));
+      if(!drop && opt.protect)for(const j of formula)fields[j]="'"+fields[j];
+      const changed=!drop && (fields.length!==original.length||fields.some((s,j)=>s!==original[j]));
+      if(!head){stats.rows++;if(drop)stats.removed++;else stats.kept++;}
+      if(changed)stats.changed++;
+      if(issues.length)stats.findings++;
+      for(const issue of issues)stats[issue]++;
+      if(!drop&&opt.protect)stats.protected+=formula.length;
+      maxWidth=Math.max(maxWidth,fields.length);
+      result.push({line:row.line,original,fields,head,issues,whitespace,formula,duplicateOf,drop,changed});
+    });
+    return {rows:result,stats,options:opt,width,maxWidth,headerIssues};
+  }
+  function csv(result,delimiter=',',bom=false){
+    if(!DELIMITERS.includes(delimiter))throw new Error('Unsupported delimiter.');
+    const emitted=result.rows.filter(r=>!r.drop);
+    const lines=emitted.map(r=>r.fields.map(v=>v.includes(delimiter)||/["\r\n]/u.test(v)||/^\s|\s$/u.test(v)||(v===''&&r.fields.length===1)?'"'+v.replaceAll('"','""')+'"':v).join(delimiter));
+    return (bom?'\ufeff':'')+lines.join('\r\n')+(lines.length?'\r\n':'');
+  }
+  function report(result,delimiter){
+    return {format:'gridmend-audit-v1',separator:delimiter==='\t'?'tab':delimiter===';'?'semicolon':'comma',
+      options:result.options,totals:result.stats,expectedColumns:result.width,headerNotes:result.headerIssues,
+      findings:result.rows.filter(r=>r.issues.length).map(r=>({line:r.line,header:r.head,issues:r.issues,
+        ...(r.duplicateOf!==null&&{duplicateOfLine:r.duplicateOf}),
+        ...(r.whitespace.length&&{whitespaceColumns:r.whitespace.map(c=>c+1)}),
+        ...(r.formula.length&&{formulaColumns:r.formula.map(c=>c+1)}),action:r.drop?'removed':r.changed?'rewritten':'kept'}))};
+  }
+  const api={parse,detect,inspect,csv,report,isFormula,LIMIT,DELIMITERS,DEFAULTS,labels};
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.Gridmend=Object.freeze(api);
+}(globalThis));
+
+</script>
+<script>/* Gridmend's offline workspace. */
+(function(){
+  'use strict';
+  const G=Gridmend, id=s=>document.getElementById(s);
+  const label=d=>d==='\t'?'Tab':d===';'?'Semicolon':'Comma';
+  const delimiters={comma:',',tab:'\t',semi:';'};
+  const fmt=n=>new Intl.NumberFormat('en').format(n);
+  const DEMO=[
+    'Ticket,Customer,City,Status,Note',
+    '1001,Ada Morris,Leeds,Open,Delivery date',
+    '1002,Tom Rivera,Bristol,Closed,Invoice sent',
+    '1002,Tom Rivera,Bristol,Closed,Invoice sent',
+    '1003,  Emi Tanaka  ,London,Open,Address check',
+    '1004,Jamie Wells,York,Pending,Awaiting mail',
+    ',,,,',
+    '1005,Luca Stone,Bath,Open',
+    '1006,Ravi Shah,Cardiff,Closed,"Box torn, item intact"',
+    '1007,Isla Chen,Leeds,Open,Second attempt',
+    '1008,Zoe Ndlovu,Liverpool,Open,=1+1',
+    '1009,Arun Patel,  Bristol ,Closed,Delivered',
+    '1010,Mina Cole,Bath,Closed,Good to go',
+    '1011,Lee Gray,York,Pending,Locker code',
+    '1011,Lee Gray,York,Pending,Locker code',
+    '1012,Noa Ives,Cardiff,Open,Needs reply'
+  ].join('\n');
+  const controls=['header','trim','blank','duplicates','protect','ragged'];
+  const PAGE_SIZE=12;
+  const state={text:'',name:'',sample:false,parsed:[],delimiter:',',mode:'auto',ambiguous:false,
+    view:'after',filter:'all',page:0,result:null,revision:0};
+  function el(name,content,cls){
+    const e=document.createElement(name);
+    if(content!==undefined)e.textContent=content;
+    if(cls)e.className=cls;
+    return e;
+  }
+  function announce(message){id('status').textContent=message;}
+  function notice(message){
+    id('notice').textContent=message||'';
+    id('notice').hidden=!message;
+  }
+  function load(text,name,sample=false,mode=id('delimiter').value){
+    if(new TextEncoder().encode(text).byteLength>G.LIMIT.bytes)throw new Error('This input exceeds 5 MiB. Try a smaller text export.');
+    if(!text.trim())throw new Error('There are no records to inspect.');
+    const detection=mode==='auto'?G.detect(text):{delimiter:delimiters[mode],ambiguous:false};
+    const parsed=G.parse(text,detection.delimiter);
+    if(!parsed.some(r=>r.fields.some(f=>f.trim())))throw new Error('There are no non-empty cells to inspect.');
+    Object.assign(state,{...detection,text,name,sample,mode,parsed,view:'after',filter:'all',page:0});
+    id('delimiter').value=mode;id('filter').value=state.filter;
+    notice('');inspect(true);
+    announce(name+' loaded. '+fmt(state.result.stats.rows)+' source records.');
+  }
+  function inspect(initial){
+    const opt={};
+    controls.forEach(key=>opt[key]=id(key).type==='checkbox'?id(key).checked:id(key).value);
+    state.result=G.inspect(state.parsed,opt);
+    render();
+    if(!initial)announce(fmt(state.result.stats.kept)+' ready, '+fmt(state.result.stats.removed)+' removed, '+fmt(state.result.stats.changed)+' rewritten.');
+  }
+  function render(){
+    const result=state.result, stats=result.stats;
+    id('filename').textContent=state.name;
+    id('samplebadge').hidden=!state.sample;
+    id('m-source').textContent=fmt(stats.rows);id('m-ready').textContent=fmt(stats.kept);
+    id('m-removed').textContent=fmt(stats.removed);id('m-changed').textContent=fmt(stats.changed);
+    id('detected').textContent=state.mode==='auto'?
+      label(state.delimiter)+' detected'+(state.ambiguous?' (uncertain; review the preview).':'.'):
+      label(state.delimiter)+' selected.';
+    id('columns').textContent=fmt(result.width)+' expected '+(result.width===1?'column':'columns');
+    const notes=result.headerIssues.slice();
+    if(stats.ragged)notes.push(fmt(stats.ragged)+' width '+(stats.ragged===1?'mismatch':'mismatches')+'. Check the highlighted records.');
+    const showNotes=notes.length>0;
+    id('headnote').hidden=!showNotes;id('headnote').textContent=notes.join(' ');
+    id('before').setAttribute('aria-pressed',String(state.view==='before'));
+    id('after').setAttribute('aria-pressed',String(state.view==='after'));
+    id('download').disabled=!result.rows.some(r=>!r.drop);
+    id('audit').disabled=!result.rows.length;
+    drawRibbon(result.rows);
+    drawTable();
+  }
+  function drawRibbon(rows){
+    const count=Math.min(rows.length,44)||1;
+    const ribbon=id('ribbon'), fragment=document.createDocumentFragment();
+    ribbon.style.setProperty('--bins',count);
+    for(let i=0;i<count;i++){
+      const lo=Math.floor(i*rows.length/count),hi=Math.floor((i+1)*rows.length/count);
+      const portion=rows.slice(lo,hi);
+      const type=portion.some(r=>r.drop)?'removed':portion.some(r=>r.issues.includes('ragged')||r.formula.length&&!state.result.options.protect)?'notice-dot':portion.some(r=>r.changed)?'fixed':portion.length?'kept':'none';
+      const mark=el('i',undefined,type);
+      if(portion.length)mark.title='Source line'+(portion.length>1?'s ':' ')+portion[0].line+(portion.length>1?' to '+portion.at(-1).line:'');
+      fragment.append(mark);
+    }
+    ribbon.replaceChildren(fragment);
+    const st=state.result.stats;
+    id('ribbon-description').textContent='Row trail. '+fmt(st.rows)+' records excluding the header, '+fmt(st.removed)+' removed, '+fmt(st.changed)+' rewritten, '+fmt(st.ragged)+' width mismatches.';
+  }
+  function viewRows(){
+    const {filter,view,result}=state;
+    if(filter==='removed')return result.rows.filter(r=>r.drop);
+    if(filter==='changed')return result.rows.filter(r=>r.changed);
+    if(filter==='findings')return result.rows.filter(r=>r.issues.length);
+    if(filter==='ragged')return result.rows.filter(r=>r.issues.includes('ragged'));
+    return result.rows.filter(r=>view==='before'||!r.drop&&!r.head);
+  }
+  function cellValue(td,value){
+    if(value===undefined){td.textContent='—';td.title='No cell on this row';td.classList.add('empty-value');}
+    else if(value===''){td.textContent='∅';td.title='Empty cell';td.classList.add('empty-value');}
+    else{
+      td.textContent=value.length>270?value.slice(0,268)+'…':value;
+      if(value.length>270)td.title='Preview shortened; export preserves the full value';
+    }
+  }
+  function drawTable(){
+    const rows=viewRows(),result=state.result;
+    const max=Math.max(0,Math.ceil(rows.length/PAGE_SIZE)-1);
+    state.page=Math.min(state.page,max);
+    const offset=state.page*PAGE_SIZE,subset=rows.slice(offset,offset+PAGE_SIZE);
+    const width=Math.max(1,result.maxWidth);
+    const showingWidth=Math.min(width,16);
+    const named=result.rows.find(r=>r.head);
+    const note=state.view==='before'?'Source values':'Cleaned values';
+    const caption=el('caption',note+'. Source line numbers are always shown.','sr-only');
+    const head=el('thead'),tr=el('tr');
+    const col=(s)=>{const t=el('th',s);t.scope='col';tr.append(t);};
+    col('Line');
+    for(let j=0;j<showingWidth;j++){
+      let name=(state.view==='before'?named?.original:named?.fields)?.[j];
+      if(!name?.trim())name='Column '+(j+1);
+      col(name.length>70?name.slice(0,68)+'…':name);
+    }
+    col('Findings');head.append(tr);
+    const body=el('tbody');
+    for(const row of subset){
+      const info=state.view==='before'||row.drop ? row.original : row.fields;
+      const record=el('tr',undefined,row.drop?'dropped':'');
+      const n=el('th',row.line);n.scope='row';record.append(n);
+      for(let j=0;j<showingWidth;j++){
+        const data=el('td');
+        cellValue(data,info[j]);
+        if(state.view==='after'&&!row.drop&&info[j]!==row.original[j])data.classList.add('patched');
+        else if(row.formula.includes(j))data.classList.add('risk');
+        record.append(data);
+      }
+      const tags=el('td',undefined,'rowtags');
+      if(row.head)tags.append(el('span','Header','tag header'));
+      for(const flag of row.issues){
+        const msg=flag==='duplicate'?'Duplicate of '+row.duplicateOf:
+          flag==='ragged'?row.original.length+' of '+result.width+' columns':G.labels[flag];
+        tags.append(el('span',msg,'tag '+flag));
+      }
+      if(!row.head&&!row.issues.length)tags.textContent='—';
+      record.append(tags);body.append(record);
+    }
+    if(!subset.length){
+      const blank=el('tr',undefined,'rowempty'),td=el('td','No records in this view. Try another filter.');
+      td.colSpan=showingWidth+2;blank.append(td);body.append(blank);
+    }
+    id('preview').replaceChildren(caption,head,body);
+    id('page-info').textContent=(subset.length?fmt(offset+1)+'–'+fmt(offset+subset.length)+' of '+fmt(rows.length)+' records':'0 records')+
+      (width>showingWidth?' · First '+showingWidth+' of '+width+' columns shown':'')+
+      (state.filter==='removed'?' · Source values shown':'');
+    id('prev').disabled=state.page===0;id('next').disabled=state.page>=max;
+  }
+  async function openFile(file){
+    if(!file)return;
+    const rev=++state.revision;
+    try{
+      if(file.size>G.LIMIT.bytes)throw new Error('This file exceeds 5 MiB. Try a smaller UTF-8 export.');
+      let input;
+      try{input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
+      catch{throw new Error('This file is not readable as UTF-8 text. Export it as UTF-8 CSV or TSV and try again.');}
+      if(rev!==state.revision)return;
+      load(input,file.name);
+    }catch(e){if(rev===state.revision){notice(e.message);id('notice').scrollIntoView({block:'nearest'});}}
+  }
+  function download(data,type,suffix){
+    const base=(state.name.replace(/\.[^.]+$/u,'').replace(/[^-\p{L}\p{N}_. ]+/gu,'_').trim()||'gridmend').slice(0,90);
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=el('a');
+    a.href=url;a.download=base+suffix;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    announce('Saved '+base+suffix+'.');
+  }
+  id('open').addEventListener('click',()=>id('file').click());
+  id('file').addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value='';});
+  id('paste').addEventListener('click',()=>{id('paste-error').hidden=true;id('paste-dialog').showModal();id('pasted').focus();});
+  id('help').addEventListener('click',()=>id('help-dialog').showModal());
+  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>id(button.dataset.close).close()));
+  function paste(){
+    ++state.revision;
+    try{load(id('pasted').value,'pasted-data.csv');id('paste-dialog').close();id('work').focus();}
+    catch(e){id('paste-error').hidden=false;id('paste-error').textContent=e.message;id('pasted').focus();}
+  }
+  id('inspect-paste').addEventListener('click',paste);
+  id('pasted').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();paste();}});
+  id('demo').addEventListener('click',()=>{++state.revision;load(DEMO,'support-export.csv',true,'auto');});
+  id('delimiter').addEventListener('change',e=>{
+    try{load(state.text,state.name,state.sample,e.target.value);}
+    catch(error){notice(error.message);id('delimiter').value=state.mode;}
+  });
+  controls.forEach(key=>id(key).addEventListener('change',()=>{state.page=0;inspect(false);}));
+  id('reset').addEventListener('click',()=>{
+    controls.forEach(k=>id(k).type==='checkbox'?id(k).checked=G.DEFAULTS[k]:id(k).value=G.DEFAULTS[k]);
+    load(state.text,state.name,state.sample,state.mode);announce('Cleanup rules reset.');
+  });
+  ['before','after'].forEach(v=>id(v).addEventListener('click',()=>{state.view=v;state.page=0;render();}));
+  id('filter').addEventListener('change',e=>{state.filter=e.target.value;state.page=0;drawTable();});
+  id('prev').addEventListener('click',()=>{--state.page;drawTable();announce(id('page-info').textContent);});
+  id('next').addEventListener('click',()=>{++state.page;drawTable();announce(id('page-info').textContent);});
+  id('download').addEventListener('click',()=>{
+    const tab=state.delimiter==='\t';
+    download(G.csv(state.result,state.delimiter,true),(tab?'text/tab-separated-values':'text/csv')+';charset=utf-8',tab?'-clean.tsv':'-clean.csv');
+  });
+  id('audit').addEventListener('click',()=>download(JSON.stringify(G.report(state.result,state.delimiter),null,2)+'\n','application/json;charset=utf-8','-audit.json'));
+  let dragDepth=0;
+  const files=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+  document.addEventListener('dragenter',e=>{if(files(e)){e.preventDefault();if(++dragDepth===1)document.body.classList.add('dragging');}});
+  document.addEventListener('dragover',e=>{if(files(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  document.addEventListener('dragleave',e=>{if(files(e)&&--dragDepth<=0){dragDepth=0;document.body.classList.remove('dragging');}});
+  document.addEventListener('drop',e=>{
+    if(files(e)){e.preventDefault();dragDepth=0;document.body.classList.remove('dragging');
+      if(e.dataTransfer.files.length===1)openFile(e.dataTransfer.files[0]);
+      else notice('Drop one CSV or TSV file at a time.');
+    }
+  });
+  window.addEventListener('blur',()=>{dragDepth=0;document.body.classList.remove('dragging');});
+  if(matchMedia('(max-width: 700px)').matches)id('rules-panel').open=false;
+  load(DEMO,'support-export.csv',true,'auto');
+}());
+
+</script>
+</body>
+</html>
+
