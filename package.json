@@ -1,1 +1,1 @@
-{"name":"gridmend","version":"1.0.0","private":true,"type":"commonjs","scripts":{"build":"node build.mjs","test":"node --test test/core.test.cjs","test:browser":"node test/browser.cjs"},"devDependencies":{"playwright":"1.66.0","axe-core":"4.14.1"}}
+{"name":"gridmend","version":"1.0.0","private":true,"type":"commonjs","scripts":{"build":"node build.mjs","test":"node --test test/*.test.cjs","test:browser":"node test/browser.cjs && node test/key-browser.cjs"},"devDependencies":{"playwright":"1.66.0","axe-core":"4.14.1"}}
