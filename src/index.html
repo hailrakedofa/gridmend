@@ -81,9 +81,23 @@
   <p class="swipe-note">Scroll the table sideways to see more columns and findings.</p>
   <div class="tablebox" tabindex="0" role="region" aria-label="Scrollable CSV preview"><table id="preview"></table></div>
   <div class="pager"><p id="page-info"></p><div><button type="button" class="btn square" id="prev" aria-label="Previous page">‹</button><button type="button" class="btn square" id="next" aria-label="Next page">›</button></div></div>
-  <p class="exports-note">Audit JSON contains line numbers and finding types, not cell contents.</p>
+  <p class="exports-note">Audit JSON contains line numbers and finding types, not cell contents. <a href="#key-panel">Check for conflicting IDs below.</a></p>
  </section>
  </div>
+ </section>
+ <section class="key-panel" id="key-panel" aria-labelledby="key-title">
+  <div class="key-top"><div><div class="step">03 / IDENTITY CHECK</div><h2 id="key-title">Find conflicting records</h2><p>When two rows share an ID but disagree elsewhere, compare their values by source line. No rows are merged or removed by this check.</p></div>
+  <button class="btn outline" id="key-example" type="button">Try order example</button></div>
+  <div class="key-inputs"><div><label for="key-primary">Match on</label><select id="key-primary"><option value="">Choose a column</option></select></div><div><label for="key-secondary">Plus <span>(optional)</span></label><select id="key-secondary" disabled><option value="">No second column</option></select></div>
+  <button id="key-export" type="button" class="btn dark" disabled>Save conflict rows</button></div>
+  <p class="key-status" id="key-summary" aria-live="polite" aria-atomic="true">Choose an identifier such as Order ID. Use two columns when an ID repeats legitimately.</p>
+  <div class="key-details" id="key-details" hidden>
+   <div class="key-nav"><div><div class="step" id="key-tag"></div><h3 id="key-group-title"></h3></div><div class="key-buttons"><button id="key-prev" type="button" class="btn square" aria-label="Previous conflict group">‹</button><button id="key-next" type="button" class="btn square" aria-label="Next conflict group">›</button></div></div>
+   <p class="key-caption" id="key-differences"></p>
+   <div class="key-table" role="region" tabindex="0" aria-label="Different cells in the selected conflict group"><table id="key-table"></table></div>
+   <div class="key-pager" id="key-pager" hidden><span id="key-page-info"></span><div><button type="button" class="btn outline" id="key-rows-prev">Earlier rows</button><button type="button" class="btn outline" id="key-rows-next">Later rows</button></div></div>
+  </div>
+  <p class="key-fine">Compares complete, case-sensitive keys in the clean copy. Blank or missing key parts do not match. Unlike the line-only JSON audit, the conflict file contains cell values.</p>
  </section>
  <div class="privacy" id="drop" aria-hidden="true">Drop a UTF-8 CSV here to inspect it without uploading.</div>
  <div id="status" class="sr-only" role="status"></div>
@@ -99,6 +113,8 @@
  <div class="dialogfoot"><button type="button" class="btn dark" data-close="help-dialog">Back to the workspace</button></div>
 </dialog>
 <script>/*__CORE__*/</script>
+<script>/*__KEY_CORE__*/</script>
+<script>/*__KEY_UI__*/</script>
 <script>/*__UI__*/</script>
 </body>
 </html>

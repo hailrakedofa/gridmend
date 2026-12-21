@@ -23,6 +23,12 @@
     '1011,Lee Gray,York,Pending,Locker code',
     '1012,Noa Ives,Cardiff,Open,Needs reply'
   ].join('\n');
+  const KEY_EXAMPLE=[
+    'Order,SKU,Depot,Quantity,Status','0042,MUG,Bristol,2,Ready','0042,MUG,York,2,Ready',
+    '0042,CAP,Bristol,1,Ready','0043,TEA,Bath,3,Ready','0043,TEA,Bath,3,Ready',
+    '0044,MAP,Leeds,1,Ready',',MAP,Bath,1,Pending','0045,TEA,York,4,Ready',
+    '0045,TEA,York,4,Backordered','0044,BOOK,Leeds,1,Ready'
+  ].join('\n');
   const controls=['header','trim','blank','duplicates','protect','ragged'];
   const PAGE_SIZE=12;
   const state={text:'',name:'',sample:false,parsed:[],delimiter:',',mode:'auto',ambiguous:false,
@@ -33,6 +39,15 @@
     if(cls)e.className=cls;
     return e;
   }
+  const keyPanel=createGridmendKeyPanel({id,el,announce,
+    save:(data,sep)=>download(data,(sep==='\t'?'text/tab-separated-values':'text/csv')+';charset=utf-8',sep==='\t'?'-conflicts.tsv':'-conflicts.csv'),
+    example:()=>{
+      if(!state.sample&&!confirm('Replace this workspace with the synthetic order example and default cleanup rules? Your saved files will not change.'))return false;
+      ++state.revision;
+      controls.forEach(k=>id(k).type==='checkbox'?id(k).checked=G.DEFAULTS[k]:id(k).value=G.DEFAULTS[k]);
+      load(KEY_EXAMPLE,'order-example.csv',true,'auto');return true;
+    }
+  });
   function announce(message){id('status').textContent=message;}
   function notice(message){
     id('notice').textContent=message||'';
@@ -53,6 +68,7 @@
     const opt={};
     controls.forEach(key=>opt[key]=id(key).type==='checkbox'?id(key).checked:id(key).value);
     state.result=G.inspect(state.parsed,opt);
+    keyPanel.update(state.result,state.delimiter,initial);
     render();
     if(!initial)announce(fmt(state.result.stats.kept)+' ready, '+fmt(state.result.stats.removed)+' removed, '+fmt(state.result.stats.changed)+' rewritten.');
   }

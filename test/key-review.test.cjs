@@ -58,3 +58,8 @@ test('supported input scale: one 49,999-row conflict and 49,999 distinct identit
  const rows=[{line:1,fields:['id','p','qty']}];for(let i=1;i<50000;i++)rows.push({line:i+1,fields:['001',String(i),String(i%3)]});
  const r=G.inspect(rows);const c=K.compare(r,[0]);A.equal(c.affected,49999);A.equal(c.groups.length,1);A.deepEqual(c.groups[0].differing,[1,2]);A.equal(K.compare(r,[0,1]).groups.length,0);
 });
+test('all 128 source columns are preserved in the separate review sheet, even if the result has 130 columns',()=>{
+ const hdr=Array.from({length:128},(_,i)=>'C'+i),left=hdr.map((_,i)=>i===127?'A':'001'),right=left.slice();right[16]='002';
+ const r=G.inspect([hdr,left,right].map((fields,i)=>({line:i+1,fields})));
+ const c=K.compare(r,[127]);A.deepEqual(c.groups[0].differing,[16]);const x=G.parse(K.reviewCSV(r,c,','),',',{...G.LIMIT,columns:130});A.equal(x[0].fields.length,130);A.deepEqual(x[1].fields.slice(2),left);A.deepEqual(x[2].fields.slice(2),right);
+});
